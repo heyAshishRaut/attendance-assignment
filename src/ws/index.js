@@ -11,7 +11,7 @@ const clients = new Set()
 
 export const initWebSocketServer = (server) => {
 
-    const wss = new WebSocketServer({ server, path: "/ws" }) // error line
+    const wss = new WebSocketServer({ server, path: "/ws" })
 
     wss.on("connection", (ws, req) => {
         try {
@@ -222,4 +222,5 @@ export const initWebSocketServer = (server) => {
             ws.close()
         }
     })
+
 }
