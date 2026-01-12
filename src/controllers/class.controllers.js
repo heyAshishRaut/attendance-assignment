@@ -2,6 +2,7 @@ import { addStudentSchema, classSchema } from "../validators/class.validators.js
 import { Class } from "../models/class.models.js"
 import { User } from "../models/user.models.js"
 import { ZodError } from "zod"
+import {Attendance} from "../models/attendance.models.js";
 
 const createClass = async (req, res) => {
     try {
@@ -231,4 +232,59 @@ const getStudents = async (req, res) => {
     }
 }
 
-export { createClass, addStudent, classDetails, getStudents }
+const myAttendance = async (req, res) => {
+    try {
+        const classId = req.params.classId
+        const { _id, role } = req.user
+
+        if(role !== "student") {
+            return res.status(403).json({
+                success: false,
+                error: "Forbidden, student access required"
+            })
+        }
+
+        const findClass = await Class.findById({
+            _id: classId
+        })
+
+        if(!findClass) {
+            return res.status(404).json({
+                success: false,
+                error: "Class not found"
+            })
+        }
+
+        const isEnrolled = findClass.studentIds.some(
+            (studentId) => studentId.equals(_id)
+        )
+
+        if(!isEnrolled) {
+            return res.status(404).json({
+                success: false,
+                error: "Student not found"
+            })
+        }
+
+        const attendance = await Attendance.findOne({
+            classId: classId,
+            studentId: _id
+        })
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                classId: classId,
+                status: attendance ? attendance.status : null
+            }
+        })
+
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: "Something went wrong"
+        })
+    }
+}
+
+export { createClass, addStudent, classDetails, getStudents, myAttendance }
