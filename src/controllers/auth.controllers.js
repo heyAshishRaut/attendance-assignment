@@ -1,19 +1,19 @@
+import { logInSchema, signUpSchema } from "../validators/auth.validators.js"
 import { User } from "../models/user.models.js"
 import bcrypt from "bcrypt"
+import { ZodError } from "zod"
 import jwt from "jsonwebtoken"
-
-import { signUpSchema, loginSchema } from "../validators/auth.validators.js"
 
 const signUp = async (req, res) => {
     try {
         const validateData = signUpSchema.parse(req.body)
         const { name, email, password, role } = validateData
 
-        const alreadyExists = await User.findOne({
+        const checkIfExists = await User.findOne({
             email: email
         })
 
-        if(alreadyExists) {
+        if(checkIfExists) {
             return res.status(400).json({
                 success: false,
                 error: "Email already exists"
@@ -38,43 +38,43 @@ const signUp = async (req, res) => {
                 role: user.role
             }
         })
-    } catch (error) {
-        if (error.name === "ZodError") {
+    } catch (e) {
+        if (e instanceof ZodError) {
             return res.status(400).json({
                 success: false,
                 error: "Invalid request schema"
             })
         }
 
-        return res.status(400).json({
+        return res.status(500).json({
             success: false,
             error: "Something went wrong"
         })
     }
 }
 
-const login = async (req, res) => {
+const logIn = async (req, res) => {
     try {
-        const validateData = loginSchema.parse(req.body)
+        const validateData = logInSchema.parse(req.body)
         const { email, password } = validateData
 
         const user = await User.findOne({
-            email: email
+            email: email,
         })
 
         if(!user) {
             return res.status(400).json({
                 success: false,
-                error: "Invalid email"
+                error: "Invalid email or password"
             })
         }
 
-        const validatePassword = await bcrypt.compare(password, user.hashedPassword)
+        const comparePassword = await bcrypt.compare(password, user.password)
 
-        if(!validatePassword) {
+        if(!user || !comparePassword) {
             return res.status(400).json({
                 success: false,
-                error: "Invalid password"
+                error: "Invalid email or password"
             })
         }
 
@@ -92,28 +92,29 @@ const login = async (req, res) => {
                 token: token
             }
         })
-    } catch (error) {
-        return res.status(400).json({
+
+    } catch (e) {
+        if (e instanceof ZodError) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid request schema"
+            })
+        }
+
+        return res.status(500).json({
             success: false,
             error: "Something went wrong"
         })
     }
 }
 
-const user_details = async (req, res) => {
+const userDetails = async (req, res) => {
     const { _id, role } = req.user
 
     try {
-        const user = User.findById({
+        const user = await User.findById({
             _id: _id
         })
-
-        if(!user) {
-            return res.status(400).json({
-                success: false,
-                error: "User not found"
-            })
-        }
 
         return res.status(200).json({
             success: true,
@@ -124,12 +125,13 @@ const user_details = async (req, res) => {
                 role: user.role
             }
         })
+
     } catch (e) {
-        return res.status(400).json({
+        return res.status(500).json({
             success: false,
             error: "Something went wrong"
         })
     }
 }
 
-export { signUp, login, user_details }
+export { signUp, logIn, userDetails }

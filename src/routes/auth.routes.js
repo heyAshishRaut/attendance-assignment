@@ -1,14 +1,14 @@
-import { Router } from "express"
-import { signUp, login, user_details } from "../controllers/auth.controllers.js"
-import verify_user from "../middlewares/auth.middlewares.js"
+import Router from "express"
+import { signUp, logIn, userDetails } from "../controllers/auth.controllers.js"
+import verifyToken from "../middlewares/auth.middlewares.js"
 
 const router = Router()
 
 // Unsecured
 router.route("/sign-up").post(signUp)
-router.route("/log-in").post(login)
+router.route("/log-in").post(logIn)
 
 // Secured
-router.route("/me").post(verify_user, user_details)
+router.route("/me").post(verifyToken, userDetails)
 
 export default router

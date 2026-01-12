@@ -1,10 +1,6 @@
-import mongoose, { Schema } from "mongoose"
+import mongoose, {Schema} from "mongoose"
 
 const attendanceSchema = new Schema({
-        className: {
-            type: String,
-            required: true
-        },
         classId: {
             type: Schema.Types.ObjectId,
             ref: "Class",
@@ -12,13 +8,12 @@ const attendanceSchema = new Schema({
         },
         studentId: {
             type: Schema.Types.ObjectId,
-            ref: "User",
-            required: true
+            ref: "User"
         },
         status: {
             type: String,
             enum: ["present", "absent"],
-            required: true
+            default: null
         }
     },
     {

@@ -1,15 +1,15 @@
-import { z } from "zod"
+import z from "zod"
 
 const signUpSchema = z.object({
-    name: z.string().min(1, "Name is required"),
-    email: z.email("Invalid email format"),
-    password: z.string().min(6, "Min. 6 Characters"),
+    name: z.string(),
+    email: z.email(),
+    password: z.string().min(6, "Min. 6 characters"),
     role: z.enum(["teacher", "student"])
 })
 
-const loginSchema = z.object({
-    email: z.email("Invalid email format"),
-    password: z.string().min(6, "Min. 6 Characters")
+const logInSchema = z.object({
+    email: z.email(),
+    password: z.string().min(6, "Min. 6 characters"),
 })
 
-export { signUpSchema, loginSchema }
+export { signUpSchema, logInSchema }
