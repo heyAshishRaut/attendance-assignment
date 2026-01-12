@@ -2,8 +2,8 @@ import { addStudentSchema, classSchema } from "../validators/class.validators.js
 import { Class } from "../models/class.models.js"
 import { User } from "../models/user.models.js"
 import { ZodError } from "zod"
-import {Attendance} from "../models/attendance.models.js";
-import {getActiveSession, setActiveSession} from "../utils/activeSession.js";
+import { Attendance } from "../models/attendance.models.js"
+import { getActiveSession, setActiveSession } from "../utils/activeSession.js"
 
 const createClass = async (req, res) => {
     try {
